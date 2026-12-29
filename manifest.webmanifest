@@ -2,6 +2,6 @@
   "name":"Шахматы: Хаос на доске", "short_name":"Хаос",
   "description":"Пять ферзей с первого хода. Шахматы с компьютером и на двоих без интернета.",
   "lang":"ru", "id":"./", "scope":"./", "start_url":"./",
-  "display":"standalone", "background_color":"#fffdf6", "theme_color":"#fffdf6",
+  "display":"standalone", "background_color":"#101928", "theme_color":"#101928",
   "icons":[{"src":"icon192.png","sizes":"192x192","type":"image/png"},{"src":"icon512.png","sizes":"512x512","type":"image/png"}]
 }

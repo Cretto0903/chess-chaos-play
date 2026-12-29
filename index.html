@@ -1,9 +1,16 @@
 <!doctype html>
 <html lang="ru">
-<head><meta name="application-version" content="2.1.1">
+<head><meta name="application-version" content="2.1.2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f3f6fa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#101928">
+<meta name="apple-mobile-web-app-title" content="Хаос">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple.png">
+<link rel="icon" href="./icon192.png">
+<style>html{background-color:#101928}</style>
 <title>Шахматы: Хаос на доске</title>
 <style>
 :root {
@@ -1461,18 +1468,28 @@ body[data-large=yes] .collection-piece{font-size:min(4vw,16px)}
  .topbar .top-inner{padding-top:calc(9px + env(safe-area-inset-top,0px))}
 }
 
+/* Inset portraits and colour-coded carvings */
+.legend-card .legend-art{width:84%;margin:8% auto 0;border-radius:10px;box-shadow:0 2px 6px #030e2455}
+.legend-card b{margin-top:8px}
+.piece.carving .recess{stroke:none;fill:#37445b}
+.piece.carving.black .recess{fill:#070d19}
+.piece.carving .etch{fill:none;stroke:#49566a;stroke-width:1.55}
+.piece.carving.black .etch{stroke:#b3c5db}
+.piece.carving .inlay{stroke:#273047;stroke-width:.7}
+.piece.carving.black .inlay{stroke:#ebf7ff;stroke-width:.6}
+[data-set=classic] .piece.carving.black{stroke:#637692;stroke-width:1.35}
+[data-set=classic] .piece.white .detail,[data-set=classic] .piece.black .detail{stroke-width:1.6;opacity:.72}
+@media(display-mode:standalone){
+ html,body[data-theme=dark],body[data-theme=dark] .topbar{background-color:#101928}
+ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#101928;pointer-events:none;z-index:10}
+}
+
 </style>
 
 
 
 
 
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="./apple.png">
-<link rel="icon" href="./icon192.png">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Хаос">
 <meta name="description" content="Шахматы без интернета с компьютером и на двоих. Пять ферзей с первого хода, 150 уровней и 15 боссов, задачи на мат и конструктор фигур.">
 <script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=4',{updateViaCache:'none'}).catch(console.warn));</script>
 </head>
@@ -2621,10 +2638,6 @@ const fantasyShapes = {
     'M9 41V37L18 31L16 24Q7 20 4 25Q2 15 12 12Q18 4 29 8L43 5L37 13L44 12L37 21L42 21L33 30L38 37V41Z',
     'M13 16L19 17L22 14M15 36H33M24 28L32 18'
   ],
-  dragon: [
-    'M9 41V37L17 32L22 24L16 21L12 26L5 22L8 14L17 11L13 4L24 9L33 4L31 12L41 12L36 18L44 23L37 26L40 33L33 32L39 38V41Z',
-    'M14 16L18 15M14 36H34M28 18Q33 24 28 30'
-  ]
 };
 const extraFantasy = {
   owl:['Сова','M9 41V36L17 32Q8 25 9 10L18 15Q24 10 30 15L39 10Q40 25 31 32L39 36V41Z','M14 20L20 18L22 23L16 25ZM26 23L28 18L34 20L32 25ZM21 27L24 31L27 27M14 36H34'],
@@ -2697,6 +2710,7 @@ function sculptPiece(side,bodyPath,detailPath,extra=''){
   return '<svg class="piece '+side+' '+extra+'" aria-hidden="true" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round"><path d="'+bodyPath+'"/><path class="detail" d="'+detailPath+'"/></svg>';
 }
 function hybridIcon(id,side='white'){
+  if(Object.hasOwn(carved,id))return carvedPiece(id,side==='black'||side==='b');
   const shape=Object.prototype.hasOwnProperty.call(fantasyShapes,id)?fantasyShapes[id]:fantasyShapes.pegasus;
   return sculptPiece(side==='black'||side==='b'?'black':'white',shape[0],shape[1],'hybrid');
 }
@@ -2729,7 +2743,10 @@ function designPiece(p,set=profile.set){
     const s=skins[set]||silhouettes;
     shape=[s[type],(s.line||'M15 35H33')+(type==='r'?'M15 20H33':'')];
   }
-  if(set==='classic')shape=[shape[0],type==='n'?'M18 16H19':''];
+  if(set==='classic')shape=[shape[0],{
+    p:'M17 35H31',n:'M18 16H19M17 35H32',r:'M15 20H33M14 35H34',
+    b:'M16 35H32',k:'M15 34H33',q:'M14 34H34'
+  }[type]];
   return sculptPiece(side,...shape);
 }
 
@@ -2775,14 +2792,51 @@ function designAwards(){
     }).join('')+'</div>';
 }
 
-Object.assign(fantasyShapes,{
- hydra160:['M8 42L11 36Q21 27 9 21L3 23L5 14L14 12L12 17L21 23L19 12L15 10L24 3L33 10L29 12L27 23L36 17L34 12L43 14L45 23L39 21Q27 27 37 36L40 42Z','M11 36H37M16 21L21 30M32 21L27 30M22 10H26M8 17H9M39 17H40'],
- bow160:['M12 4Q45 21 12 38L17 24H5V18H17ZM10 43L13 38H35L38 43ZM23 18H34V12L45 21L34 30V24H23Z','M16 9L22 18M16 33L22 24M9 21H36'],
- guard160:['M10 42L14 36H34L38 42ZM7 13L15 11V5H21V10H27V5H33V11L41 13Q41 29 24 37Q7 29 7 13Z','M13 17L24 13L35 17Q34 26 24 31Q14 26 13 17ZM24 14V30M17 21H31'],
- griff160:['M7 42L11 36L19 30L8 27L3 8L20 17L19 4L26 9Q38 7 42 21L32 18L27 25L34 36L40 42Z','M11 36H34M7 15L19 23M10 22L20 27M28 13H31M27 25L24 29'],
- ghost160:['M5 38Q12 30 11 19Q12 5 24 4Q36 5 37 19Q36 30 43 38L33 35L29 43L22 36L14 43L13 35Z','M15 20Q24 8 33 20L30 26L24 29L18 26ZM20 20L22 22M28 20L26 22'],
- titan160:['M6 42L12 33L3 29L8 20L14 22L7 5L19 11L24 4L29 11L41 5L34 22L40 20L45 29L36 33L42 42Z','M14 22L24 32L34 22M15 15L24 19L33 15M24 19V31M12 33L24 38L36 33']
-});
+// Silhouette, engraved lines, recessed areas, jewel and accent colour.
+const carved={
+ dragon:[
+ 'M12 37Q13 33 20 29Q27 24 24 19L16 23L13 28L5 25L4 20L13 13L15 9L21 9L17 3L28 8L39 3L33 12L43 10L37 18L45 19L38 25L43 30L36 31L37 37Z',
+ 'M7 22L13 21L17 17M24 19L29 14L28 20Q36 23 30 33M19 32L24 34M23 29L27 31M26 25L29 27M31 12L35 11',
+ 'M13 14L23 11L19 17L14 17ZM6 20L9 19L8 21ZM34 21L39 19L36 23L37 28Z',
+ 'M15 14L20 13L17 16Z','#f05248'],
+ hydra160:[
+ 'M12 37Q22 29 11 21L5 23L2 19L7 14L6 10L13 13L16 11L15 17Q21 20 21 24L21 15L17 10L19 3L24 7L29 3L31 10L27 15V24Q27 20 33 17L32 11L35 13L42 10L41 14L46 19L43 23L37 21Q26 29 36 37Z',
+ 'M10 17L12 18M36 18L38 17M21 10L23 11M27 10L25 11M22 14H26M8 20L11 19M37 19L40 20M24 18V25M13 20Q24 29 18 34M35 20Q24 29 30 34',
+ 'M20 27L24 30L28 27L24 36Z','M21 29L24 27L27 29L24 33Z','#2ab57a'],
+ bow160:[
+ 'M9 35L15 27L17 28L30 15L27 12L44 4L36 21L33 18L20 31L21 33L14 38Z M5 7Q15 9 23 13L21 18Q12 12 5 7ZM30 25L35 23Q39 30 41 41Q36 35 30 25Z',
+ 'M5 7L8 39L41 41M9 34L14 34L15 38M17 29L33 13M21 18L30 27M22 13L35 24M34 10L38 9',
+ 'M17 14L22 11L37 26L34 31ZM10 34L14 30L14 34Z',
+ 'M22 21L26 17L31 22L27 26Z','#f29922'],
+ guard160:[
+ 'M12 37L15 33Q4 26 5 10L13 9V4H19V9L24 6L29 9V4H35V9L43 10Q44 26 33 33L36 37Z',
+ 'M10 14L24 10L38 14Q36 28 24 34Q12 28 10 14ZM24 10V33M7 11L10 14M41 11L38 14',
+ 'M14 16L24 13L34 16L33 20L27 19V28L24 31L21 28V19L15 20Z',
+ 'M20 19L24 14L28 19L24 24Z','#4285e6'],
+ griff160:[
+ 'M10 37L17 32Q9 30 6 24L12 25Q5 21 4 15L11 18Q5 10 5 3Q19 11 23 19L25 13L22 7L29 10L33 5L34 11Q43 12 44 21Q38 18 35 22L31 27L33 31L28 30L36 37Z',
+ 'M9 11Q17 18 20 26M9 19L19 28M14 27L17 29M17 32L25 21L23 30L27 27M32 17L38 15L36 19M30 13L33 14',
+ 'M25 14L32 12L30 17ZM15 36L24 30L21 36ZM33 17L40 16L35 20Z',
+ 'M23 32L27 29L30 33L26 36Z','#e69731'],
+ ghost160:[
+ 'M8 37Q14 32 13 27L4 31Q10 24 11 14Q12 6 24 3Q36 6 37 14Q38 24 44 31L35 27Q34 32 40 37L31 35L28 38H20L17 35Z',
+ 'M12 19Q15 10 24 7Q33 10 36 19M8 28L15 23L24 29L33 23L40 28M16 28L21 35M32 28L27 35',
+ 'M13 20Q15 13 24 10Q33 13 35 20L24 27Z',
+ 'M16 17L22 19L21 22L18 21ZM32 17L26 19L27 22L30 21ZM21 30L24 28L27 30L24 35Z','#26cabc'],
+ titan160:[
+ 'M11 37L14 32L4 30L7 22L13 20L5 14L4 4L14 11L19 9L24 3L29 9L34 11L44 4L43 14L35 20L41 22L44 30L34 32L37 37Z',
+ 'M8 10L15 16L20 12M40 10L33 16L28 12M13 20L17 28L24 32L31 28L35 20M8 25L14 27M40 25L34 27M17 32L24 36L31 32',
+ 'M14 17L24 20L34 17L31 24L26 23L24 30L22 23L17 24Z',
+ 'M20 12L24 6L28 12L24 18ZM16 19L22 21L19 22ZM32 19L26 21L29 22Z','#aa75ee']
+};
+function carvedPiece(id,black){
+ const [body,lines,depth,jewel,accent]=carved[id];
+ const side=black?'black':'white';
+ return '<svg class="piece hybrid carving '+side+'" viewBox="0 0 48 48" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">'+
+   '<path d="'+body+'"/><path class="recess" d="'+depth+'"/><path class="etch" d="'+lines+'"/>'+
+   '<path style="fill:'+accent+'" class="inlay" d="'+jewel+'"/>'+
+   '<path d="M9 42V39L14 35H34L39 39V42Z"/><path class="etch" d="M12 39H36"/></svg>';
+}
 
 'use strict';
 
