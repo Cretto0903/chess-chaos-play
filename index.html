@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="ru">
-<head><meta name="application-version" content="2.1.0">
+<head><meta name="application-version" content="2.1.1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f4ed">
+<meta name="theme-color" content="#f3f6fa">
 <title>Шахматы: Хаос на доске</title>
 <style>
 :root {
@@ -1144,7 +1144,7 @@ body[data-large=yes] .march-card strong {grid-area:2/1;text-align:center;padding
 @media(min-width:541px) and (max-height:700px){
  #phone {height:100dvh;border-radius:0}
  .top-inner,body[data-large=yes] .top-inner {padding-block:3px;min-height:0}
- body[data-tab=march] #phone:has(.march-battle) {width:min(100%,850px)}
+ body:is([data-tab=march],[data-tab=cup]) #phone:has(.march-battle) {width:min(100%,850px)}
  #phone:not(:has(.march-battle)) .board-shell {max-width:calc(100dvh - 80px)}
  .march-battle {display:grid;grid-template-columns:min(calc(100dvh - 82px),43%) minmax(0,1fr);align-items:start;padding:5px 8px;gap:4px}
  .march-battle>* {grid-column:2;min-width:0}
@@ -1419,6 +1419,48 @@ body[data-large=yes] .shortcuts{grid-template-columns:1fr 1fr}
 .boss-skill.charged{background:#652946;border-color:#ffc284}
 .boss-stage .skill-copy{color:#ffe09f;font-size:calc(14px * var(--scale,1));line-height:1.35}
 
+/* Classic match setup */
+.bot-style{display:grid;gap:9px;margin:15px 0}
+#bot-style{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#bot-style button{border:1px solid var(--line);border-radius:13px;background:var(--paper);color:var(--ink);font:inherit;font-weight:700;min-height:46px;padding:7px 2px}
+#bot-style [aria-pressed=true]{color:#102a37;background:#7de0e0;border-color:#5ac5c7}
+#bot-style [aria-pressed=true]::before{content:'✓ ';font-size:.86em}
+#bot-trait{min-height:2.7em}
+.cup-medals .medal{width:100%;height:auto;margin:0;min-width:0;align-content:center;padding:13px 2px;gap:6px;border:1px solid var(--line);font-size:min(.92em,4vw)}
+.cup-medals .medal small{font-size:.92em;font-variant-numeric:tabular-nums}
+.cup-medals .medal .icon{width:27px;height:27px}
+.cup-medals .m0 .icon{color:#ce884f}
+.cup-medals .m1 .icon{color:#93a9c5}
+.cup-medals .m2 .icon{color:#e9ac32}
+body[data-tab=collection] :is(.legend-summary,.legend-title,.legend-grid,.collection-grid){margin-inline:16px}
+body[data-tab=collection] .page-heading{padding-inline:16px;margin-inline:0}
+.legend-summary{flex-wrap:wrap;gap:5px}
+.legend-progress{display:block;appearance:none;-webkit-appearance:none;margin:9px 16px 0;width:calc(100% - 32px);border:0;height:6px;border-radius:10px;overflow:hidden;background:var(--line)}
+.legend-progress::-webkit-progress-bar{background:var(--line)}
+.legend-progress::-webkit-progress-value{background:#e2af55;border-radius:10px}
+.legend-progress::-moz-progress-bar{background:#e2af55;border-radius:10px}
+.collection-grid,.legend-grid{gap:9px}
+.collection-piece,.legend-card{min-width:0;overflow-wrap:normal}
+.collection-piece{justify-content:center;gap:6px;padding:12px 1px;font-size:min(3.1vw,14px)}
+body[data-theme=dark] .collection-piece{background:var(--panel);color:var(--ink);border-color:var(--line)}
+body[data-theme=dark] .collection-piece small{color:var(--muted)}
+.collection-piece small{font-size:.9em}
+@media(max-width:375px){
+ .collection-grid,.legend-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .collection-piece{font-size:13px}
+}
+body[data-large=yes] :is(.collection-grid,.legend-grid){grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-large=yes] .collection-piece{font-size:min(4vw,16px)}
+[data-set=classic]{--black:#1c2330;--trim:#46566b;--stroke:1.05;--border:#293447;--outline:1.95}
+[data-set=classic] .piece.black .detail,[data-set=classic] .piece.white .detail{fill:none;stroke-width:1.6;opacity:.85}
+[data-set=classic] .piece.black .detail{stroke:#94a4b8}
+[data-set=classic] .piece.white .detail{stroke:#536070}
+@media(display-mode:standalone){
+ body[data-theme]{background:var(--paper)}
+ body[data-theme] #phone{box-shadow:none}
+ .topbar .top-inner{padding-top:calc(9px + env(safe-area-inset-top,0px))}
+}
+
 </style>
 
 
@@ -1428,6 +1470,7 @@ body[data-large=yes] .shortcuts{grid-template-columns:1fr 1fr}
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple.png">
 <link rel="icon" href="./icon192.png">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Хаос">
 <meta name="description" content="Шахматы без интернета с компьютером и на двоих. Пять ферзей с первого хода, 150 уровней и 15 боссов, задачи на мат и конструктор фигур.">
@@ -1822,9 +1865,34 @@ r:'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     const merit=m=> (m.promotion?values[m.promotion]:0)+(m.ep?900:0)+(state.board[m.to]?10*values[state.board[m.to].toLowerCase()]-values[state.board[m.from].toLowerCase()]:0)+(m.castle?65:0);
     return moves.sort((a,b)=>merit(b)-merit(a));
   }
+  // The waypoint is empty. Only the landing can capture, so play() records one reply.
+  function cavalry(state,moves){
+    let best=null,score=-Infinity;
+    for(const first of moves){
+      if(state.board[first.from].toLowerCase()!=='n'||state.board[first.to])continue;
+      const middle=play(state,first);
+      if(inCheck(middle))continue;
+      middle.turn=state.turn;
+      for(const second of pseudo(middle,first.to)){
+        if(second.to===first.from)continue;
+        const end=play(middle,second);
+        if(inCheck(end,state.turn))continue;
+        const victim=state.board[second.to];
+        const targets=pseudo({...end,turn:state.turn},second.to).filter(m=>end.board[m.to]).length;
+        const value=(victim?values[victim.toLowerCase()]:0)+Math.min(targets,2)*35+
+          (inCheck(end)?40:0)-(attacked(end.board,second.to,end.turn)?170:0);
+        if(value>score){score=value;best={from:first.from,via:first.to,to:second.to}}
+      }
+    }
+    return best;
+  }
   function choose(state, depth=2, softness=0, oversight=0,style='balanced') {
     const moves=ordered(state,legal(state)), examined=[];
     if(!moves.length)return null;
+    if(style?.skill===0){
+      const jump=cavalry(state,moves);
+      if(jump)return jump;
+    }
     const forced=finishMate(state,moves);if(forced)return forced;
     if(oversight>0&&Math.random()<oversight)depth=1;
     const deadline=Date.now()+320;
@@ -1945,7 +2013,7 @@ r:'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     const piece=state.board[move.from].toLowerCase();
     const prefix={p:'',n:'К',b:'С',r:'Л',q:'Ф',k:'Кр'}[piece]??piece.toUpperCase();
     const notation=move.castle?(move.castle===1?'0–0':'0–0–0'):
-      prefix+square(move.from)+(state.board[move.to]||move.ep?'×':'–')+square(move.to)+(move.promotion?'='+({q:'Ф',r:'Л',b:'С',n:'К'}[move.promotion]):'');
+      prefix+square(move.from)+(move.via!=null?'–'+square(move.via):'')+(state.board[move.to]||move.ep?'×':'–')+square(move.to)+(move.promotion?'='+({q:'Ф',r:'Л',b:'С',n:'К'}[move.promotion]):'');
     return notation+(inCheck(next)?legal(next).length?'+':'#':'');
   }
   return {trialMoves:board=>pseudo({board,turn:"w",rights:"",en:-1}),occurrences,suggest,material,definePiece,forgetPiece(code){jumpIndex=null;if(customSteps.delete(code))delete values[code]},read,placement,legal,play,inCheck,outcome,choose,colorOf,square,index,label,other};
@@ -1968,6 +2036,10 @@ const BAL={start:100,life:3600000,lives:5,freeRanks:3,price:500,random:30,daily:
 const bossNames=['Конница','Крепость','Королева','Архимаг','Повелитель хаоса','Лунный дозор','Огненный легион','Хрустальный двор','Стая','Солнечный трон'];
 for(const [i,icon] of ['moon','flame','gem','wolf','sun'].entries()){
  const f={icon,name:['Луна','Феникс','Кристалл','Волк','Солнце'][i],steps:i%2?trophyJumps:[],rays:i===4?[...trophyDiag,...trophyOrth]:i%2?trophyOrth:trophyDiag,range:i+2,value:[3,7,3,8,9][i]};
+ if(icon==='gem')Object.assign(f,{
+   rays:[],range:1,steps:[...trophyOrth,...trophyDiag.map(([x,y])=>[3*x,3*y])],
+   rule:['Шаг на одну клетку по горизонтали или вертикали либо прыжок ровно на три клетки по диагонали.','Step one square horizontally or vertically, or jump exactly three squares diagonally.']
+ });
  const code='ζηθικ'[i];bossTrophies.push([code,f]);Chess.definePiece(code,f.steps,f.value,f.rays,f.range);
 }
 const limits=[[24,40,20],[18,32,14],[14,26,10],[8,20,5],[4,16,0],[0,12,-4],[-4,8,-7],[-8,4,-10],[-10,2,-13],[-12,0,-16]];
@@ -2428,10 +2500,16 @@ function animateReply(match,move){
     const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
     const x=a.left-b.left,y=a.top-b.top;
     const frames=[{transform:'translate('+x+'px,'+y+'px)'}];
-    if(previous?.board[start]?.toLowerCase()==='n')frames.push({transform:'translate('+x/2+'px,'+(y/2-b.height*.26)+'px) scale(1.12)'});
+    if(move.via!=null){
+      const mid=main.querySelector('[data-square="'+move.via+'"]').getBoundingClientRect();
+      const u=mid.left-b.left,v=mid.top-b.top;
+      for(const [dx,dy,z] of [[(x+u)/2,(y+v)/2-b.height*.26,1.12],[u,v,1],[u,v,1],[u/2,v/2-b.height*.26,1.12]]){
+        frames.push({transform:'translate('+dx+'px,'+dy+'px) scale('+z+')'});
+      }
+    }else if(previous?.board[start]?.toLowerCase()==='n')frames.push({transform:'translate('+x/2+'px,'+(y/2-b.height*.26)+'px) scale(1.12)'});
     frames.push({transform:'translate(0,0)'});
     to.style.overflow='visible';to.style.zIndex='5';
-    const motion=piece.animate(frames,{duration:Math.min(280,155+Math.hypot(x,y)*.55),easing:'cubic-bezier(.22,.62,.32,1)'});
+    const motion=piece.animate(frames,{duration:move.via!=null?980:Math.min(280,155+Math.hypot(x,y)*.55),easing:move.via!=null?'linear':'cubic-bezier(.22,.62,.32,1)'});
     motion.onfinish=motion.oncancel=()=>{to.style.overflow='';to.style.zIndex=''};
   }
   if(!dropped)slide(move.from,move.to);
@@ -2651,6 +2729,7 @@ function designPiece(p,set=profile.set){
     const s=skins[set]||silhouettes;
     shape=[s[type],(s.line||'M15 35H33')+(type==='r'?'M15 20H33':'')];
   }
+  if(set==='classic')shape=[shape[0],type==='n'?'M18 16H19':''];
   return sculptPiece(side,...shape);
 }
 
@@ -2951,7 +3030,7 @@ function boardHTML(state,match=null,setup=false) {
   const cells=ordering.map((i,visual)=>{
     const p=state.board[i], dark=((i>>3)+(i%8))%2!==0, pos=Chess.square(i);
     const isChecked=check&&p===(state.turn==='w'?'K':'k');
-    const classes=['square',dark?'dark':'',last&&(last.from===i||last.to===i)?'last':'',selected===i?'selected':'',hint?.from===i?'hint-from':'',hint?.to===i?'hint-to':'',isChecked?'checked':''].join(' ');
+    const classes=['square',dark?'dark':'',last&&(last.from===i||last.to===i||last.via===i)?'last':'',selected===i?'selected':'',hint?.from===i?'hint-from':'',hint?.to===i?'hint-to':'',isChecked?'checked':''].join(' ');
     const target=!profile.hideTargets&&moves.some(m=>m.to===i);
     const coords=(visual%8===0?'<span class="coord rank">'+pos[1]+'</span>':'')+(visual>=56?'<span class="coord file">'+pos[0]+'</span>':'');
     return '<button class="'+classes+'" data-square="'+i+'" aria-label="'+pos+(p?', '+humanName(p):'')+(target?', доступный ход':'')+'"'+(selected===i?' aria-pressed="true"':'')+'>'+coords+pieceHTML(p,match?.trial||profile.set)+(target?'<span class="target '+(p?'capture':'')+'"></span>':'')+'</button>';
@@ -3209,6 +3288,9 @@ function applyStyle() {
   const theme=dark?'dark':'light';
   if(document.body.dataset.theme!==theme){
     document.body.dataset.theme=theme;
+    const bar=dark?'#101928':'#f3f6fa';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content',bar);
+    if(document.documentElement)document.documentElement.style.backgroundColor=bar;
     window.ChaosAds?.appearance?.(dark);
   }
   const scale=Math.max(profile.largeText?1.25:1,Math.min(1.6,window.ChaosAds?.fontScale?.()||1));
@@ -3685,7 +3767,7 @@ const botStyles={
 };
 // Special turn every fourth reply. Derive charge from history so undo and reload agree.
 const bossSkills=[
- ['Вилка','Fork','Конь ищет двойную атаку.','Knights aim for a fork.'],
+ ['Двойной прыжок','Double jump','Один конь прыгает дважды. Первое поле должно быть свободным, без шаха. Взятие возможно только на втором прыжке.','One knight jumps twice. The first landing must be empty and give no check. Only the second jump can capture.'],
  ['Бастион','Bastion','Ладьи занимают вертикали без пешек.','Rooks seek pawn-free files.'],
  ['Приказ королевы','Royal order','Ферзь старается дать шах с безопасного поля.','Queens seek safe checks.'],
  ['Косой удар','Crossfire','Слоны охотятся за ладьями и ферзями.','Bishops hunt rooks and queens.'],
@@ -3715,6 +3797,11 @@ function bossBadge(m){
  const i=bossIndex(m);
  if(i<0||m.result)return '';
  const [ru,en]=bossSkills[i],left=skillTurns(m);
+ const last=m.moves.at(-1);
+ if(i===0&&left===4&&last&&m.moves.length%2===0){
+   const route=last.via!=null?[last.from,last.via,last.to].map(Chess.square).join(' → '):bi('Нет пути','No route');
+   return '<button class="boss-skill" data-action="skill-info"><b>'+bi(ru,en)+'</b><span>'+route+' ⓘ</span></button>';
+ }
  return '<button class="boss-skill'+(left===1?' charged':'')+'" data-action="skill-info"><b>'+bi(ru,en)+'</b><span>'+(left===1?bi('Следующий ответ','Next reply'):bi('До приёма · ','Replies left · ')+left)+' ⓘ</span></button>';
 }
 function skillInfo(i){
@@ -3731,9 +3818,10 @@ function botStyle(m){
 function styleLabel(id){return bi(...botStyles[id])}
 function stylePicker(){
  const id=Object.hasOwn(botStyles,profile.botStyle)?profile.botStyle:'balanced';
- return '<div class="fields bot-style"><label>'+bi('Стиль соперника','Opponent style')+
- '<select id="bot-style">'+Object.keys(botStyles).map(k=>'<option value="'+k+'" '+(id===k?'selected':'')+'>'+styleLabel(k)+'</option>').join('')+
- '</select></label><small id="bot-trait">'+bi(...botStyles[id].slice(2))+'</small></div>';
+ return '<div class="bot-style"><b>'+bi('Стиль соперника','Opponent style')+'</b>'+
+ '<div id="bot-style" role="group" aria-label="'+bi('Стиль соперника','Opponent style')+'">'+Object.keys(botStyles).map(k=>
+ '<button type="button" data-action="pick-style" data-id="'+k+'" aria-pressed="'+(k===id)+'">'+styleLabel(k)+'</button>').join('')+
+ '</div><small id="bot-trait" aria-live="polite">'+bi(...botStyles[id].slice(2))+'</small></div>';
 }
 const skillNames={easy:'Новичок',normal:'Обычный',hard:'Сложный'};
 function classicMenu(){
@@ -4448,7 +4536,7 @@ function scheduleBot() {
     const oversight=level.oversight||0;
     let reply;
     const style=replyStyle(match);
-    try{reply=match.difficulty==='hard'?Chess.suggest(currentState(match),650,style):Chess.choose(currentState(match),level.depth,level.softness,oversight,style);}catch{}
+    try{reply=match.difficulty==='hard'&&style?.skill!==0?Chess.suggest(currentState(match),650,style):Chess.choose(currentState(match),level.depth,level.softness,oversight,style);}catch{}
     reply??=Chess.legal(currentState(match))[0];
     if(reply){
       const wait=Date.now()-queued;
@@ -4571,9 +4659,14 @@ function saveDraft() {
 }
 function clickAction(action,d={}) {
   if(nativeAdReply)return;
+  if(action==='pick-style'&&Object.hasOwn(botStyles,d.id)){
+    profile.botStyle=d.id;
+    document.querySelectorAll('#bot-style button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===d.id)));
+    document.querySelector('#bot-trait').textContent=bi(...botStyles[d.id].slice(2));save();return;
+  }
   if(action==='skill-info'){
     const m=currentMatch(),i=m?bossIndex(m):-1;
-    if(i>=0)modal(bossNames[i],skillInfo(i)+'<p>'+bi('Босс выбирает один разрешённый ход. Если приём недоступен, он играет как обычно.','The boss makes one legal move. If the skill is unavailable, the boss plays normally.')+'</p>');
+    if(i>=0)modal(bossNames[i],skillInfo(i)+'<p>'+bi('Если приём недоступен, босс играет как обычно.','If the skill is unavailable, the boss plays normally.')+'</p>');
     return;
   }
   if(action.startsWith('cup-'))return cupAction(action,d.id);
@@ -4771,10 +4864,6 @@ document.addEventListener('click',event=>{
 document.addEventListener('input',event=>{
   if(event.target.id==='figure-name')concept.name=event.target.value;
   if(event.target.id==='figure-range'){concept.range=Number(event.target.value);concept.preset=null;}
-  if(event.target.id==='bot-style'&&Object.hasOwn(botStyles,event.target.value)){
-    profile.botStyle=event.target.value;
-    document.querySelector('#bot-trait').textContent=bi(...botStyles[profile.botStyle].slice(2));save();
-  }
   if(event.target.id==='army-level')armyLevel=event.target.value;
   if(event.target.id==='draft-name') draft.name=event.target.value;
   if(event.target.id==='draft-side') draft.side=event.target.value;
