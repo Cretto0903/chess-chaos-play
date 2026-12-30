@@ -1,7 +1,7 @@
 const root = new URL(self.registration.scope);
 const prefix = 'chess-chaos-' + root.href + '-';
-const cacheName = prefix + 'bed8b7ad2934de28';
-const files = ['./','./privacy.html','./manifest.webmanifest','./icon192.png','./icon512.png','./apple.png'];
+const cacheName = prefix + 'f5021d8720051a10';
+const files = ['./','./privacy.html','./manifest.webmanifest','./icon192.png','./icon512.png','./apple.png','./play/'];
 const routes = new Map(files.map(file => [new URL(file, root).pathname, file]));
 routes.set(new URL('index.html', root).pathname, './');
 
